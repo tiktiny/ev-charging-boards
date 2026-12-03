@@ -89,6 +89,16 @@ tr.tot td{font-weight:bold;background:#f7f9fa}
 #rep{position:fixed;top:0;left:-10000px;width:780px;background:#fff;color:#17364c;font-family:Arial,sans-serif;padding:24px;direction:rtl}
 #rep table{font-size:12px;margin-bottom:14px}#rep th,#rep td{border:1px solid #cfd8de;padding:5px 7px;white-space:normal}
 #rep h2{font-size:15px;margin:14px 0 6px}
+/* גודל תצוגה – כמו באפליקציה הראשית */
+.fz{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff;flex:none;height:38px}
+.fz button{border:0;border-inline-start:1px solid var(--line);background:#fff;height:100%;min-width:38px;padding:0 10px;font:inherit;font-size:14px;font-weight:bold;color:var(--ink);cursor:pointer;white-space:nowrap}
+.fz button:first-child{border-inline-start:0}
+.fz button:hover{background:#eef2f5}
+.fz .keep{color:var(--red)}
+.fz button:focus-visible{outline:3px solid #c4263555;outline-offset:-3px}
+@media(max-width:699px){.fz{display:none}}
+.fld input.auto{color:#2f6f9f;font-style:italic;background:#f4f9fd}
+.tag{display:inline-block;margin-inline-start:6px;padding:0 7px;border-radius:10px;font-size:11px;font-weight:bold;background:#e3eef7;color:#2f6f9f;vertical-align:1px}
 </style>
 <script data-goatcounter="https://tiktin-apps.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -107,6 +117,9 @@ tr.tot td{font-weight:bold;background:#f7f9fa}
 <button class="btn" id="bPdf" title="ייצוא ל-PDF"><svg viewBox="0 0 20 20"><path d="M5 2h7l4 4v12H5zM8 13h4M8 10h4"/></svg>PDF</button>
 <button class="btn" id="bSch" title="הכנת סכמה ורטיקלית לטעינה – תצוגה והורדה כ-DXF או PDF"><svg viewBox="0 0 20 20"><path d="M7 15h6v3H7zM10 15V9M4 9h12M4 9V5M16 9V5M2 2h4v3H2zM14 2h4v3h-4z"/></svg>סכמה ורטיקלית</button>
 <button class="btn" id="bSld" title="סכמות חד-קוויות לכל לוחות הטעינה בגיליון אחד – תצוגה והורדה כ-DXF או PDF"><svg viewBox="0 0 20 20"><path d="M10 2v5M7 7h6v4H7zM3 13h14M5 13v4M10 13v4M15 13v4"/></svg>תכנון לוחות טעינה</button>
+<div class="fz" role="group" aria-label="גודל התצוגה" title="שינוי גודל התצוגה של הדף הזה בלבד – הדפדפן לא מושפע">
+<button id="fzMinus" title="הקטנה">−</button><button id="fzVal" title="חזרה לגודל רגיל (100%)">100%</button><button id="fzPlus" title="הגדלה">+</button><button id="fzFit" title="הגודל הגדול ביותר שבו הטופס נכנס לרוחב המסך בלי גלילה הצידה">התאמה למסך</button><button id="fzKeep" class="keep" title="שמירת גודל התצוגה של הדף הזה במחשב הזה">שמירת גודל טופס במסך</button>
+</div>
 </div></div></header>
 <main>
 <div class="grid4" id="inputs"></div>
@@ -128,12 +141,15 @@ tr.tot td{font-weight:bold;background:#f7f9fa}
 <details><summary>מה מופיע בכל לוח?</summary><div class="exp">לכל לוח טעינה שבסכמה, כולל לוח הטעינה הראשי: מפסק ראשי לפי הטבלה עם סליל הפסקה (TC) ללחצן הפסקה מרחוק, רב-מודד SATEC EM133, מגן מתח יתר ומקום שמור 100%. בלוחות עם חניות – יציאה לכל חניה: מפסק 3x16A, פחת 4x25A 30mA, משנה זרם לערוץ במונה הרב-ערוצי SATEC BFM-II, כבל N2XY 5x4 ועמדת טעינה 11 kW. בלוח ראשי – יציאה לכל לוח שהוא מזין, עם מפסק לפי גודל הלוח.</div></details></div></section>
 <section class="sec" id="schSec" hidden><h2>סכמה ורטיקלית לטעינה</h2>
 <div class="card"><div class="bact" style="margin:0 0 10px"><button class="btn primary" id="bDxf" title="הורדת הסכמה כקובץ DXF">הורדת DXF</button><button class="btn" id="bSchPdf" title="הורדת הסכמה כקובץ PDF">הורדת PDF</button><button class="btn" id="bZoom" title="הגדלה או הקטנה של התצוגה">הגדלה</button><button class="btn" id="bSchClose" title="סגירת התצוגה">סגירה</button></div>
+<div id="cabIn"></div>
 <div id="schView" style="overflow:auto;border:1px solid var(--line);border-radius:8px;background:#fff;max-height:75vh"></div>
+<h2 style="font-size:16px;margin:14px 0 8px">כבלים, הארקה וזרמי קצר</h2><div class="tw" id="cabRes"></div>
+<details><summary>איך נבחרים הכבלים?</summary><div class="exp">לפי אפליקציית "כבלים, הארקה וזרמי קצר" של המשרד, טבלה 90.7 (כבל רב-גידי במגש או בסולם, שכבה אחת): הזרם לבחירה הוא המפסק של הלוח המוזן. עד 125A – נחושת N2XY; מעל 125A – אלומיניום NA2XY. נבחר הכבל הקטן ביותר שעומד בהעמסה של 90% מהזרם המתוקן (מקדם קבוצה לפי טבלה 4 שורה 4) ובמפל מתח של 3% לכל קטע, cos φ 0.92, עד 16 כבלים במקביל. גיד הארקה לפי תקנה 25 (עד 16 ממ"ר – כלול בכבל של 5 גידים). זרם קצר מרבי לפי IEC 60909 (c=1.1, R20), מחושב בשרשרת מהלוח המזין לכל לוח.</div></details>
 <details><summary>מה מופיע בסכמה?</summary><div class="exp">חיבור הטעינה ולוח טעינה ראשי לכל ייעוד, לוח ראשי בכל קומה ולוחות משנה – או הזנה ישירה של כל לוח מהלוח הראשי, לפי הבחירה בטופס. ליד כל לוח: ההספק עם ניהול טעינה ומפסק בגודל סטנדרטי. הסכמה נבנית לפי כללי השרטוט של המשרד: הזנה מלמטה, רווח זהה בין יציאות, בלי הצטלבויות ובלי כיתוב על קווים. ב-Revit: לקשר את קובץ ה-DXF ל-Drafting View. הטקסט בעברית ב-DXF בסדר לוגי עם גופן Arial.</div></details></div></section>
 </main>
 <div class="toast" id="toast"></div>
 <script>
-const VERSION='V6';const VDATE='24.10.2026';
+const VERSION='V7';const VDATE='03.12.2026';
 const LOGO='data:image/png;base64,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';
 const KEY='tiktin-ev-charging-v1';
 const USES=[{k:'resid',name:'מגורים',c:'var(--resid)',soft:'var(--resid-soft)'},{k:'retail',name:'מסחר',c:'var(--retail)',soft:'var(--retail-soft)'},{k:'office',name:'משרדים',c:'var(--office)',soft:'var(--office-soft)'}];
@@ -161,9 +177,10 @@ const f0=v=>Math.round(v).toLocaleString('he-IL');
 const f2=v=>v.toFixed(2);
 const toInt=v=>{const n=parseInt(String(v).replace(/[^\d]/g,''),10);return isNaN(n)?0:n};
 
-function defState(){return {project:'',uses:{resid:{on:true,total:''},retail:{on:false,total:''},office:{on:false,total:''}},floors:'',dev:false,perBoard:'30',feed:'floorMain',levels:[],manual:{resid:false,retail:false,office:false}}}
+function defState(){return {project:'',uses:{resid:{on:true,total:''},retail:{on:false,total:''},office:{on:false,total:''}},floors:'',dev:false,perBoard:'30',feed:'floorMain',levels:[],manual:{resid:false,retail:false,office:false},total:'',cab:defCab()}}
+function defCab(){return {ik:'25',lMain:'20',lFloor:'40',lStep:'5',lSub:'30'}}
 let S=defState();
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.uses)S=Object.assign(defState(),s)}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.uses){S=Object.assign(defState(),s);S.cab=Object.assign(defCab(),s.cab||{})}}catch(e){}
 
 const on=u=>S.uses[u].on;
 const activeUses=()=>USES.filter(u=>on(u.k));
@@ -194,14 +211,23 @@ function renderInputs(){
   <label class="lb">סה"כ חניות ${u.name}</label>${fld('total:'+u.k,st.total,{dis:!st.on,tip:'מספר החניות הכולל לייעוד '+u.name})}</div>`}
  h+=`<div class="card"><h2>חניון</h2>
  <label class="lb">שם הפרויקט</label>${fld('project',S.project,{num:false,tip:'יופיע בקבצי הייצוא'})}
+ <label class="lb" id="grandLb"></label>${fld('grand',S.total,{tip:'סה"כ החניות בחניון. אם לא מזינים – המערכת מחשבת לבד מסכום החניות בייעודים'})}<div id="grandWarn"></div>
  <div class="row2"><div><label class="lb">קומות חניון</label>${fld('floors',S.floors,{tip:'מספר קומות החניון'})}</div>
  <div><label class="lb">חניות ללוח (ברירת מחדל)</label>${fld('perBoard',S.perBoard,{tip:'מעל המספר הזה חניות הייעוד בקומה מתחלקות לכמה לוחות'})}</div></div>
  <label class="lb">חניות נוספות</label><label class="tog" title="חניות בפיתוח או בקומות מעל הקרקע"><input type="checkbox" data-b="dev" ${S.dev?'checked':''}>יש חניות בפיתוח או מעל הקרקע</label>
  <label class="lb">הזנת לוחות הטעינה</label><div class="seg">
  <label title="לוח ראשי לטעינה בכל קומה ולוחות משנה ממנו"><input type="radio" name="feed" value="floorMain" ${S.feed==='floorMain'?'checked':''}>לוח ראשי בכל קומה ולוחות משנה</label>
  <label title="כל לוח בקומה מוזן ישירות מלוח הטעינה הראשי של הייעוד"><input type="radio" name="feed" value="direct" ${S.feed==='direct'?'checked':''}>כל לוח מוזן ישירות מהלוח הראשי</label></div></div>`;
- document.getElementById('inputs').innerHTML=h;
+ document.getElementById('inputs').innerHTML=h;updateGrand();
 }
+/* סה"כ חניות בחניון: ריק = מחושב לבד מסכום הייעודים ומוצג בתיבה */
+const autoGrand=()=>activeUses().reduce((a,u)=>a+toInt(S.uses[u.k].total),0);
+const grandTotal=()=>S.total!==''?toInt(S.total):autoGrand();
+function updateGrand(){const i=document.querySelector('[data-b="grand"]'),lb=document.getElementById('grandLb'),w=document.getElementById('grandWarn');if(!i)return;
+ const man=S.total!=='';const a=autoGrand();
+ if(!man&&document.activeElement!==i){i.value=a?String(a):'';i.classList.add('auto')}else if(man)i.classList.remove('auto');
+ lb.innerHTML='סה"כ חניות בחניון'+(man?'':'<span class="tag">מחושב</span>');
+ w.innerHTML=man&&toInt(S.total)!==a?`<div class="warn">סה"כ החניות בחניון (${f0(toInt(S.total))}) שונה מסכום החניות בייעודים (${f0(a)}).</div>`:''}
 function renderLevels(){
  const el=document.getElementById('levels');const us=activeUses();
  if(!S.levels.length){el.innerHTML='<div class="card empty">הזינו מספר קומות חניון כדי לפרט את החניות בכל קומה.</div>';return}
@@ -274,6 +300,7 @@ function renderAll(){renderInputs();renderLevels();renderBoards();renderResults(
 
 /* ---------- events ---------- */
 document.addEventListener('focusin',e=>{const t=e.target;if(t.matches('.fld input')){t.dataset.fresh='1';t.dataset.sel='1';try{t.select()}catch(_){}}});
+document.addEventListener('focusout',e=>{if(e.target.dataset&&e.target.dataset.b==='grand')setTimeout(updateGrand,0)});
 document.addEventListener('mouseup',e=>{const t=e.target;if(t.matches('.fld input')&&t.dataset.sel==='1'){e.preventDefault();t.dataset.sel='';try{t.select()}catch(_){}}});
 document.addEventListener('keydown',e=>{const t=e.target;if(!t.matches||!t.matches('.fld input')||t.dataset.fresh!=='1')return;
  if(e.ctrlKey||e.metaKey||e.altKey)return;
@@ -293,8 +320,10 @@ document.addEventListener('input',e=>{
  if(t.classList.contains('num')){const c=t.value.replace(/[^\d]/g,'');if(c!==t.value)t.value=c}
  const [k,p1,p2,p3]=b.split(':');
  if(k==='project'){S.project=t.value;return}
+ if(k==='grand'){S.total=t.value;t.classList.remove('auto');updateGrand();return}
+ if(k==='cab'){S.cab[p1]=t.value;if(!document.getElementById('schSec').hidden)buildScheme();return}
  if(k==='on'){S.uses[p1].on=t.checked;renderInputs();syncLevels();renderLevels();renderBoards();renderResults();return}
- if(k==='total'){S.uses[p1].total=t.value;if(!S.manual[p1])distribute(p1);renderLevels();renderBoards();renderResults();return}
+ if(k==='total'){S.uses[p1].total=t.value;if(!S.manual[p1])distribute(p1);updateGrand();renderLevels();renderBoards();renderResults();return}
  if(k==='floors'){S.floors=t.value;syncLevels();renderLevels();renderBoards();renderResults();return}
  if(k==='dev'){S.dev=t.checked;syncLevels();renderLevels();renderBoards();renderResults();return}
  if(k==='perBoard'){S.perBoard=t.value;renderBoards();renderResults();return}
@@ -306,7 +335,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{if(e.target.type==='checkbox'||e.target.type==='radio')e.target.dispatchEvent(new Event('input',{bubbles:true}))},true);
 
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200)}
-document.getElementById('bReset').onclick=()=>{S=defState();renderAll();toast('הטופס אופס')};
+document.getElementById('bReset').onclick=()=>{S=defState();renderAll();if(document.getElementById('cabIn').innerHTML)renderCabIn();document.getElementById('schSec').hidden=true;document.getElementById('sldSec').hidden=true;toast('הטופס אופס')};
 document.getElementById('bSave').onclick=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));toast('הנתונים נשמרו בדפדפן')}catch(e){toast('השמירה נכשלה בדפדפן הזה')}};
 
 /* ---------- report & export ---------- */
@@ -314,13 +343,15 @@ function report(){
  const R=compute();const sMa=R.us.reduce((a,x)=>a+x.ma,0),sUn=R.us.reduce((a,x)=>a+x.un,0);
  const r1=v=>Math.round(v*10)/10;
  const sec=[];
- sec.push({t:'פרטי הפרויקט',h:['פרמטר','ערך'],r:[['פרויקט',S.project||'—'],['תאריך',new Date().toLocaleDateString('he-IL')],['קומות חניון',toInt(S.floors)],['חניות בפיתוח או מעל הקרקע',S.dev?'כן':'לא'],['חניות ללוח (ברירת מחדל)',perBoard()],['הזנת לוחות',S.feed==='floorMain'?'לוח ראשי בכל קומה ולוחות משנה':'כל לוח מוזן ישירות מהלוח הראשי'],...activeUses().map(u=>['חניות '+u.name,toInt(S.uses[u.k].total)])]});
+ sec.push({t:'פרטי הפרויקט',h:['פרמטר','ערך'],r:[['פרויקט',S.project||'—'],['תאריך',new Date().toLocaleDateString('he-IL')],['קומות חניון',toInt(S.floors)],['חניות בפיתוח או מעל הקרקע',S.dev?'כן':'לא'],['חניות ללוח (ברירת מחדל)',perBoard()],['הזנת לוחות',S.feed==='floorMain'?'לוח ראשי בכל קומה ולוחות משנה':'כל לוח מוזן ישירות מהלוח הראשי'],['סה"כ חניות בחניון'+(S.total===''?' (מחושב)':''),grandTotal()],...activeUses().map(u=>['חניות '+u.name,toInt(S.uses[u.k].total)])]});
  sec.push({t:'גודל חיבור לפי התקנות בישראל – מגורים',h:['חניות מגורים','אמפר לחניה','זרם (אמפר)','הספק (קו"ט)','הערה'],r:[[R.nRes,0.9,r1(0.9*R.nRes),r1(0.6*R.nRes),'יש להוסיף לשיא הביקוש במצב חירום בחניון ובבניין']]});
  const ur=R.us.map(x=>[x.u.name,x.n,r1(x.ma/x.n*100)/100,r1(x.ma),r1(amp(x.ma)),'3x'+brk(amp(x.ma)),r1(x.un/x.n*100)/100,r1(x.un),r1(amp(x.un))]);
  if(R.us.length>1)ur.push(['סה"כ',R.us.reduce((a,x)=>a+x.n,0),'',r1(sMa),r1(amp(sMa)),'3x'+brk(amp(sMa)),'',r1(sUn),r1(amp(sUn))]);
  sec.push({t:'גודל חיבור לפי הטבלאות – לפי ייעוד',h:['ייעוד','חניות','קו"ט לחניה עם ניהול','קו"ט עם ניהול','אמפר עם ניהול','חיבור עם ניהול','קו"ט לחניה בלי ניהול','קו"ט בלי ניהול','אמפר בלי ניהול'],r:ur});
  sec.push({t:'קומות',h:['קומה',...activeUses().map(u=>u.name)],r:S.levels.map(l=>[l.name,...activeUses().map(u=>toInt(l.counts[u.k]))])});
  sec.push({t:'לוחות טעינה – עם ניהול טעינה',h:['לוח','ייעוד','קומה','חניות','פירוט חניות','קו"ט לחניה','קו"ט','אמפר','מפסק מוצע (אמפר)'],r:R.boards.map(b=>[b.name,b.use.name,b.level,b.n,b.det,Math.round(b.kw/b.n*100)/100,r1(b.kw),r1(b.a),b.brk])});
+ {const M=schModel();if(M.uses.length&&M.bands.length&&M.uses.some(u=>u.clusters.length)){cabCalc(M);
+  sec.push({t:'כבלים, הארקה וזרמי קצר – סכמה ורטיקלית',h:cabHead,r:M.cabRows.map(cabRow)})}}
  sec.push({t:'טיוטת תקנות 7ב (לא בתוקף)',h:['הערה'],r:[[draftText()]]});
  return sec;
 }
@@ -337,10 +368,11 @@ document.getElementById('bDoc').onclick=()=>{const html=`<html xmlns:o="urn:sche
  dl(new Blob(['\ufeff'+html],{type:'application/msword'}),fname('doc'));toast('קובץ הוורד ירד')};
 document.getElementById('bPdf').onclick=()=>{if(!window.html2pdf){toast('ספריית ה-PDF לא נטענה – בדקו חיבור לאינטרנט');return}
  const html=`<div dir="rtl" style="direction:rtl;width:760px;padding:18px;font-family:Arial,sans-serif;color:#17364c;background:#fff">${repHTML(false)}</div>`;
- html2pdf().set({margin:8,filename:fname('pdf'),image:{type:'jpeg',quality:.96},html2canvas:{scale:2,useCORS:true,scrollX:0,scrollY:0,windowWidth:830},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy']}}).from(html).save().then(()=>toast('קובץ ה-PDF ירד'))};
+ const oz=document.body.style.zoom;document.body.style.zoom='';const back=()=>{document.body.style.zoom=oz};
+ html2pdf().set({margin:8,filename:fname('pdf'),image:{type:'jpeg',quality:.96},html2canvas:{scale:2,useCORS:true,scrollX:0,scrollY:0,windowWidth:830},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy']}}).from(html).save().then(()=>{back();toast('קובץ ה-PDF ירד')},()=>{back();toast('הכנת ה-PDF נכשלה')})};
 
 /* ===== Vertical charging scheme generator (deterministic) ===== */
-const SCH={TH:4,TS:3.5,BH:16,FBH:20,BW:40,PITCHO:30,LVL:6,PAD:9,SUBGAP:12,TXTW:34,NAMEZ:42,CGAP:30,UGAP:60,
+const SCH={TH:4,TS:3.5,BH:28,FBH:32,BW:40,PITCHO:30,LVL:6,PAD:9,SUBGAP:12,TXTW:34,NAMEZ:42,CGAP:30,UGAP:60,
  BRK:[10,16,20,25,32,40,50,63,80,100,125,160,200,250,315,400,500,630,800,910,1000,1250,1600,2000,2500,3200]};
 function schBrk(a){for(const b of SCH.BRK)if(b>=a-1e-6)return b;return SCH.BRK[SCH.BRK.length-1]}
 /* M: {project,date,version,bands:[{name,code}] bottom->top, mainBand, uses:[{abbr,name,main:{n,kw},clusters:[{band,fm:{n,kw,own,fromSubs}|null,subs:[{n,kw}]}]}]} */
@@ -398,7 +430,7 @@ function genScheme(M){
   // main + incoming (slot at right end of bottom face)
   const slot=x0+mw-15,brW=14;
   R('BOARDS',x0,mainY,mw,FBH);T('TEXT',x0+3,mainTop+2,TH,'ט-'+U.abbr,'l');
-  sideTxt(x0+mw+3,mainTop,[r1(U.main.kw)+' kW','3x'+schBrk(amps(U.main.kw))+'A','סה"כ '+U.main.n+' חניות']);
+  sideTxt(x0+mw+3,mainTop,[r1(U.main.kw)+' kW','3x'+schBrk(amps(U.main.kw))+'A','סה"כ '+U.main.n+' חניות',...cabLines(U.main.cab)]);
   const brY=mainY-6-brH;R('BREAKER',slot-brW/2,brY,brW,brH);L('FEED',slot,brY+brH,slot,mainY);A(slot,mainY,270);
   L('FEED',slot,0,slot,brY);A(slot,brY,270);
   T('TEXT',slot+brW/2+3,brY+brH/2+0.5,TS,'חיבור טעינה '+U.name,'l');T('TEXT',slot+brW/2+3,brY+brH/2-0.5-TS,TS,'3x'+schBrk(amps(U.main.kw))+'A','l');
@@ -413,16 +445,16 @@ function genScheme(M){
    if(c.fm){const ks=c.subs.length;
     const fy=isUp?b0:b0+BH+LVL*(ks+1)+TH+3;   // lower clusters: fm on top row
     R('BOARDS',k.x,fy,k.FW,FBH);T('TEXT',k.x+2,fy+FBH+2,TH,`ט-${U.abbr} ${lv}.1`,'l');
-    sideTxt(k.x+k.FW+3,fy+FBH,[r1(c.fm.kw)+' kW','3x'+schBrk(amps(c.fm.kw))+'A',c.fm.own+' חניות בלוח',c.fm.fromSubs+' בלוחות משנה']);
+    sideTxt(k.x+k.FW+3,fy+FBH,[r1(c.fm.kw)+' kW','3x'+schBrk(amps(c.fm.kw))+'A',c.fm.own+' חניות בלוח',c.fm.fromSubs+' בלוחות משנה',...cabLines(c.fm.cab)]);
     const sy=isUp?fy+FBH+LVL*(ks+1):b0;
     c.subs.forEach((s,j)=>{const ox=k.x+NAMEZ+j*PITCHO;const bx=k.x+k.subX0+j*SP;const lane=isUp?bx+BW/2:bx+BW-8;
      if(isUp){const h=fy+FBH+LVL*(ks-j);L('FEED',ox,fy+FBH,ox,h);L('FEED',ox,h,lane,h);L('FEED',lane,h,lane,sy);A(lane,sy,270)}
      else{const h=fy-LVL*(ks-j);L('FEED',ox,fy,ox,h);L('FEED',ox,h,lane,h);L('FEED',lane,h,lane,sy+BH);A(lane,sy+BH,90)}
      R('BOARDS',bx,sy,BW,BH);if(isUp)T('TEXT',bx+BW/2,sy+BH+2,TH,`ט-${U.abbr} ${lv}.${j+2}`,'c');else T('TEXT',bx+1,sy+BH+2,TH,`ט-${U.abbr} ${lv}.${j+2}`,'l');
-     sideTxt(bx+BW+3,sy+BH,[r1(s.kw)+' kW','3x'+schBrk(amps(s.kw))+'A',s.n+' חניות'])});}
+     sideTxt(bx+BW+3,sy+BH,[r1(s.kw)+' kW','3x'+schBrk(amps(s.kw))+'A',s.n+' חניות',...cabLines(s.cab)])});}
    else{c.subs.forEach((s,j)=>{const bx=k.x+j*SP;R('BOARDS',bx,b0,BW,BH);
      const nm=c.subs.length>1?`ט-${U.abbr} ${lv}.${j+1}`:`ט-${U.abbr} ${lv}`;if(isUp)T('TEXT',bx+BW/2,b0+BH+2,TH,nm,'c');else T('TEXT',bx+1,b0+BH+2,TH,nm,'l');
-     sideTxt(bx+BW+3,b0+BH,[r1(s.kw)+' kW','3x'+schBrk(amps(s.kw))+'A',s.n+' חניות'])})}
+     sideTxt(bx+BW+3,b0+BH,[r1(s.kw)+' kW','3x'+schBrk(amps(s.kw))+'A',s.n+' חניות',...cabLines(s.cab)])})}
   }
  }
  function fmY(k){const b0=rowBase(k);const ks=k.c.subs.length;return k.c.band>=MB?b0:b0+BH+LVL*(ks+1)+TH+3}
@@ -556,11 +588,58 @@ function schModel(){
  const mb=order.findIndex(o=>o.code==='ק1');
  return{project:S.project,date:new Date().toLocaleDateString('he-IL'),version:VERSION,bands:order.map(o=>({name:o.l.name,code:o.code})),mainBand:mb<0?0:mb,uses};
 }
+/* ===== כבלים, הארקה וזרמי קצר – לפי אפליקציית cable-sc של המשרד (טבלה 90.7, מגש/סולם) ===== */
+const CB={U:400,X:0.08,MAXN:16,AL_CU:1.64,C:1.1,
+ /* חתך, Iz Al, Iz Cu, R20 Al, R20 Cu, R90 Al, R90 Cu */
+ TB:[[1.5,0,22,19.84,12.1,25.3,15.43],[2.5,0,31,12.1,7.41,15.51,9.45],[4,0,40,7.54,4.61,9.67,5.88],[6,0,52,5.11,3.08,6.55,3.93],[10,0,72,3.08,1.83,3.95,2.33],[16,0,96,1.91,1.15,2.449,1.47],
+ [25,0,122,1.2,0.727,1.538,0.927],[35,0,152,0.868,0.524,1.113,0.668],[50,140,184,0.641,0.387,0.822,0.494],[70,180,236,0.443,0.268,0.568,0.342],[95,218,286,0.32,0.193,0.41,0.246],[120,252,332,0.253,0.153,0.324,0.195],
+ [150,292,383,0.206,0.124,0.264,0.158],[185,333,438,0.164,0.0991,0.21,0.126],[240,393,516,0.125,0.0754,0.16,0.0962]],
+ K:[1,0.88,0.82,0.77,0.75,0.73,0.73,0.72],   // טבלה 4 שורה 4
+ STD:[1.5,2.5,4,6,10,16,25,35,50,70,95,120,150,185,240,300,400,500,630,800,1000]};
+const cbStd=v=>{for(const s of CB.STD)if(s>=v-1e-9)return s;return Math.ceil(v)};
+const cbVd=(I,Lm,R,X,n,cos)=>Math.sqrt(3)*I*(Lm/1000)*(R*cos+X*Math.sqrt(1-cos*cos))/n/CB.U;
+function cbIk(ikSrc,R,X){const Zs=CB.C*CB.U/(Math.sqrt(3)*ikSrc*1000);return CB.C*CB.U/(Math.sqrt(3)*Math.sqrt(R*R+(Zs+X)*(Zs+X)))/1000}
+function cbPe(n,s,mat){if(s<=16)return{included:true,txt:'כלול בכבל'};const sum=cbStd(n*s);let req=sum<=16?sum:(sum<=35?16:sum/2);if(mat==='al')req=req/CB.AL_CU;
+ const qty=Math.ceil(req/240),each=cbStd(req/qty);return{included:false,qty,each,txt:(qty>1?qty+'×':'')+'1×'+each+' Cu'}}
+/* בחירת הכבל: הקטן ביותר שעומד בהעמסה 90% ובמפל מתח 3% – עד 125A נחושת, מעליו אלומיניום */
+function cbSize(In,L,ikSrc){const mat=In<=125?'cu':'al';const cos=0.92;
+ for(let n=1;n<=CB.MAXN;n++)for(const r of CB.TB){const iz=mat==='al'?r[1]:r[2];if(iz<=0)continue;const K=CB.K[Math.min(n,CB.K.length)-1];
+  const rw=mat==='al'?r[5]:r[6],r20=mat==='al'?r[3]:r[4];const izTot=n*iz*K;const vd=cbVd(In,L,rw,CB.X,n,cos);
+  if(In<=0.9*izTot+1e-9&&vd<=0.03+1e-12){const ik=ikSrc>0?cbIk(ikSrc,r20*L/1000/n,CB.X*L/1000/n):null;
+   return{ok:true,In,L,mat,n,s:r[0],load:In/izTot,vd,ik,pe:cbPe(n,r[0],mat),code:(mat==='al'?'NA2XY':'N2XY')+' '+(r[0]<=16?'5×':'4×')+r[0]}}}
+ return{ok:false,In,L,mat,ik:null,code:'אין פתרון עד 16×240'}}
+const cbName=c=>c.ok?(c.n>1?c.n+'×':'')+c.code:c.code;
+function cabLines(c){if(!c)return[];const a=[cbName(c)];if(c.ok&&!c.pe.included)a.push('PE '+c.pe.txt);if(c.ik!=null)a.push('Ik '+(Math.round(c.ik*10)/10)+' kA');return a}
+const cfNum=v=>{const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?0:n};
+/* מסמן לכל לוח בסכמה את הכבל המזין, גיד ההארקה וזרם הקצר – בשרשרת מהלוח המזין */
+function cabCalc(M){const C=S.cab,ik0=cfNum(C.ik),Lm=Math.max(1,cfNum(C.lMain)||20),Lf=Math.max(1,cfNum(C.lFloor)||40),Ls=Math.max(0,cfNum(C.lStep)),Lsub=Math.max(1,cfNum(C.lSub)||30);
+ const In=kwv=>schBrk(kwv*1000/(Math.sqrt(3)*400));const rows=[];
+ const flL=code=>{const k=parseInt(code.replace(/[^\d]/g,''),10);return Lf+(isNaN(k)?0:(k-1)*Ls)};
+ for(const U of M.uses){const mn='ט-'+U.abbr;U.main.cab=cbSize(In(U.main.kw),Lm,ik0);rows.push({name:mn,from:'חיבור טעינה '+U.name,c:U.main.cab});
+  const ikM=U.main.cab.ik||0;
+  for(const c of U.clusters){const lv=M.bands[c.band].code,L=flL(lv);
+   if(c.fm){const fn=`ט-${U.abbr} ${lv}.1`;c.fm.cab=cbSize(In(c.fm.kw),L,ikM);rows.push({name:fn,from:mn,c:c.fm.cab});
+    c.subs.forEach((s,j)=>{s.cab=cbSize(In(s.kw),Lsub,c.fm.cab.ik||0);rows.push({name:`ט-${U.abbr} ${lv}.${j+2}`,from:fn,c:s.cab})})}
+   else c.subs.forEach((s,j)=>{s.cab=cbSize(In(s.kw),L,ikM);rows.push({name:c.subs.length>1?`ט-${U.abbr} ${lv}.${j+1}`:`ט-${U.abbr} ${lv}`,from:mn,c:s.cab})})}}
+ M.cabRows=rows;return rows}
+const cabHead=['לוח','מוזן מ-','מפסק (A)','אורך (מ׳)','חומר','כבל','גיד הארקה','העמסה','מפל מתח','זרם קצר בלוח (kA)'];
+const cabRow=r=>{const c=r.c;return[r.name,r.from,'3x'+c.In,c.L,c.mat==='al'?'אלומיניום':'נחושת',cbName(c),c.ok?c.pe.txt:'—',c.ok?Math.round(c.load*100)+'%':'—',c.ok?(Math.round(c.vd*1000)/10)+'%':'—',c.ik!=null?Math.round(c.ik*10)/10:'—']};
+function renderCabIn(){const C=S.cab;const f=(k,lb,tip)=>`<div><label class="lb" title="${esc(tip)}">${lb}</label>${fld('cab:'+k,C[k],{num:false,tip})}</div>`;
+ document.getElementById('cabIn').innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 10px;margin-bottom:10px">`+
+ f('ik','זרם קצר בלוח המזין (kA)','זרם הקצר בלוח שמזין את לוח הטעינה הראשי – אפשר לקחת מאפליקציית הכבלים. ריק = בלי חישוב זרם קצר')+
+ f('lMain','אורך ללוח טעינה ראשי (מ׳)','אורך הכבל מהלוח המזין ללוח הטעינה הראשי')+
+ f('lFloor','אורך ללוח בקומה -1 (מ׳)','אורך הכבל מלוח הטעינה הראשי ללוח בקומה -1 (גם לפיתוח)')+
+ f('lStep','תוספת לכל קומה (מ׳)','תוספת אורך לכל קומה נוספת מתחת לקומה -1')+
+ f('lSub','אורך מלוח קומה ללוח משנה (מ׳)','אורך הכבל מלוח ראשי הקומה ללוח משנה באותה קומה')+'</div>'}
+function renderCabRes(M){const rows=M.cabRows||[];let h='<table><thead><tr>'+cabHead.map((x,i)=>`<th${i>1?' class="n"':''}>${x}</th>`).join('')+'</tr></thead><tbody>';
+ for(const r of rows){const v=cabRow(r);h+=`<tr${r.c.ok?'':' style="color:var(--red)"'}>`+v.map((x,i)=>`<td${i>1?' class="n"':''}>${i===5?'<bdi>'+esc(x)+'</bdi>':esc(x)}</td>`).join('')+'</tr>'}
+ document.getElementById('cabRes').innerHTML=h+'</tbody></table>'}
 let SCHEME=null;
 function buildScheme(){const M=schModel();
  if(!M.uses.length){toast('הזינו חניות לפחות לייעוד אחד');return false}
  if(!M.bands.length){toast('הזינו מספר קומות חניון ופרטו חניות בקומות');return false}
  if(!M.uses.some(u=>u.clusters.length)){toast('פרטו את החניות בקומות כדי לבנות את הסכמה');return false}
+ cabCalc(M);if(!document.querySelector('[data-b="cab:ik"]'))renderCabIn();renderCabRes(M);
  SCHEME=genScheme(M);const v=document.getElementById('schView');v.innerHTML=schToSVG(SCHEME,3);
  const sv=v.querySelector('svg');sv.style.width=SCH_ZOOM?Math.max(900,(SCHEME.ext.x1-SCHEME.ext.x0)*1.4)+'px':'100%';sv.style.height='auto';sv.style.display='block';return true}
 let SCH_ZOOM=false;
@@ -598,6 +677,16 @@ document.getElementById('bSldPdf').onclick=()=>{if(!buildSLD())return;if(!window
   pdf.save(fname('pdf').replace('טעינת-רכבים','לוחות-טעינה'));toast('קובץ ה-PDF ירד')};
  img.onerror=()=>toast('הכנת ה-PDF נכשלה');img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)};
 syncLevels();renderAll();
+/* גודל תצוגה (מחשב בלבד): משנה רק את הדף הזה, לא את הדפדפן. נשמר רק בלחיצה על "שמירת גודל טופס במסך" */
+(function(){const ZK='tiktin_ev_charging_zoom',MIN=0.7,MAX=1.6,STEP=0.1,$=id=>document.getElementById(id),desk=matchMedia('(min-width:700px)');let z=1;
+ try{const s=parseFloat(localStorage.getItem(ZK));if(s>=MIN&&s<=MAX)z=s}catch(e){}
+ const set=v=>{document.body.style.zoom=desk.matches&&v!==1?v:''};
+ const fits=()=>document.documentElement.scrollWidth<=innerWidth+1;
+ function apply(){z=Math.round(Math.min(MAX,Math.max(MIN,z))*100)/100;set(z);$('fzVal').textContent=Math.round(z*100)+'%'}
+ $('fzMinus').onclick=()=>{z-=STEP;apply()};$('fzPlus').onclick=()=>{z+=STEP;apply()};$('fzVal').onclick=()=>{z=1;apply()};
+ $('fzFit').onclick=()=>{let v=MAX;for(;v>MIN;v=Math.round((v-0.05)*100)/100){set(v);if(fits())break}z=v;apply()};
+ $('fzKeep').onclick=()=>{try{localStorage.setItem(ZK,z);toast('גודל התצוגה נשמר במחשב הזה: '+Math.round(z*100)+'%')}catch(e){toast('לא ניתן לשמור במחשב הזה')}};
+ desk.addEventListener('change',apply);apply()})();
 </script>
 
 <p style="text-align:center;color:#8a96a3;font-size:12px;margin:14px 0 10px">האתר אוסף נתוני שימוש (סוג מכשיר ומיקום משוער), בלי שמות משתמשים.</p>
